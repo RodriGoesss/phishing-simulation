@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>rnicrosoft — Iniciar sesión</title>
+  <style>
+    :root{
+      --bg:#ffffff; --card:#ffffff; --muted:#666666; --accent:#0067b8; --danger:#d13438; --good:#107c10;
+    }
+    *{box-sizing:border-box}
+    body { 
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial; 
+      background:var(--bg); 
+      display:flex; 
+      align-items:center; 
+      justify-content:center; 
+      height:100vh; 
+      margin:0; 
+      color:#1b1b1b; 
+    }
+
+    .card { 
+      background:var(--card); 
+      padding:48px 40px 40px 40px; 
+      width:440px;
+      border-radius:8px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:16px; 
+      margin-bottom:8px;
+    }
+    
+    .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 4px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 2px;
+        padding: 3px;
+        background: #f0f0f0;
+    }
+    .logo-square {
+        border-radius: 2px;
+    }
+    .square-1 { background: #f25022; }
+    .square-2 { background: #7fba00; }
+    .square-3 { background: #00a4ef; }
+    .square-4 { background: #ffb900; }
+    
+    .brand-text { display: flex; flex-direction: column; }
+    .company-name { font-size: 20px; font-weight: 600; color: #1b1b1b; margin: 0; }
+    h1{font-size:24px;margin:0 0 24px 0;color:#1b1b1b;font-weight:600; font-family: "Segoe UI", sans-serif;}
+
+    .user-info { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px; background: #f8f8f8; border-radius: 2px; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #0067b8; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .user-details { flex: 1; }
+    .user-email { font-weight: 600; font-size: 14px; }
+    .change-account { color: #0067b8; font-size: 13px; text-decoration: none; cursor: pointer; }
+    .change-account:hover { text-decoration: underline; }
+
+    .form-group{margin-bottom:20px;}
+    label{display:block;margin-bottom:8px;font-size:14px;color:#323130; font-weight:500;}
+    input[type="text"], input[type="password"]{
+        width:100%;
+        padding:12px 10px;
+        border-radius:2px;
+        border:1px solid #8a8886;
+        box-sizing:border-box;
+        font-size:15px;
+        font-family: "Segoe UI", sans-serif;
+    }
+    input[type="text"]:focus, input[type="password"]:focus{
+        outline:2px solid #0078d4;
+        outline-offset:-1px;
+        border-color:#0078d4;
+    }
+
+    .links{display:flex;flex-direction:column;gap:12px; margin:24px 0;}
+    .link-item{color:#0067b8; text-decoration:none; font-size:14px; cursor:pointer;}
+    .link-item:hover{text-decoration:underline; color:#005da6;}
+
+    button.primary{
+        width:108px;
+        padding:10px 20px;
+        border-radius:2px;
+        border:0;
+        background:#0067b8;
+        color:white;
+        font-weight:600;
+        cursor:pointer;
+        font-size:14px;
+        font-family: "Segoe UI", sans-serif;
+        float:right;
+    }
+    button.primary:hover{
+        background:#005da6;
+    }
+
+    .notice { 
+        margin-top:20px;
+        padding:16px;
+        border-radius:2px;
+        background:#fff4ce;
+        color:#323130;
+        font-size:14px; 
+        border:1px solid #ffaa44; 
+        display:none;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    /* overlay modal */
+    .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); visibility:hidden; opacity:0; transition:opacity .18s ease, visibility .18s; }
+    .overlay.show { visibility:visible; opacity:1; }
+    .modal { background:white;padding:24px;border-radius:2px; width:520px; box-shadow:0 2px 8px rgba(0,0,0,0.15); font-family: "Segoe UI", sans-serif; }
+    .modal h2{margin:0 0 12px;font-size:20px; color:#323130; font-weight:600;}
+    .modal p{margin:12px 0;color:#323130;font-size:14px; line-height:1.5;}
+    .modal .close{margin-top:16px;padding:10px 20px;border-radius:2px;border:0;background:#323130;color:white;cursor:pointer; font-size:14px;}
+    .hint{font-size:14px;color:#323130;margin-top:16px; line-height:1.5;}
+
+    /* subtle animations */
+    .loader{display:inline-block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,0.12), inset 0 0 6px rgba(0,0,0,0.08);opacity:0;transform:scale(0.8);transition:opacity .18s,transform .18s}
+    .btn-loading .loader{opacity:1;transform:scale(1)}
+
+    /* Step transitions */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* responsive */
+    @media (max-width:480px){ .card{width:95vw; margin:10px; padding:24px;} }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Paso 1: Ingresar correo/teléfono -->
+    <div class="step active" id="step1">
+      <div class="brand">
+        <div class="logo">
+          <div class="logo-square square-1"></div>
+          <div class="logo-square square-2"></div>
+          <div class="logo-square square-3"></div>
+          <div class="logo-square square-4"></div>
+        </div>
+        <div class="brand-text">
+          <div class="company-name">rnicrosoft</div>
+        </div>
+      </div>
+      
+      <h1>Iniciar sesión</h1>
+
+      <form id="loginForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="user">Correo electrónico, teléfono o Skype</label>
+          <input id="user" type="text" autocomplete="off" placeholder="" aria-label="correo electrónico" />
+        </div>
+
+        <div class="links">
+          <a class="link-item">¿No tiene una cuenta? Cree una.</a>
+          <a class="link-item">¿No puede acceder a su cuenta?</a>
+        </div>
+
+        <button id="btnNext" class="primary" type="button">
+          Siguiente
+        </button>
+        <div style="clear:both;"></div>
+
+        <div class="notice" id="notice" role="status">
+          ⚠️ Esta es una demostración educativa. El dominio "login.rnicrosoftonline.com" es sospechoso.
+        </div>
+      </form>
+    </div>
+
+    <!-- Paso 2: Ingresar contraseña -->
+    <div class="step" id="step2">
+      <div class="brand">
+        <div class="logo">
+          <div class="logo-square square-1"></div>
+          <div class="logo-square square-2"></div>
+          <div class="logo-square square-3"></div>
+          <div class="logo-square square-4"></div>
+        </div>
+        <div class="brand-text">
+          <div class="company-name">rnicrosoft</div>
+        </div>
+      </div>
+      
+      <h1>Introducir contraseña</h1>
+
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-details">
+          <div class="user-email" id="userEmail">usuario@ejemplo.com</div>
+          <a class="change-account" onclick="goBackToStep1()">Cambiar de cuenta</a>
+        </div>
+      </div>
+
+      <form id="passwordForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="pass">Contraseña</label>
+          <input id="pass" type="password" autocomplete="off" placeholder="" aria-label="contraseña" />
+        </div>
+
+        <div class="links">
+          <a class="link-item">¿Ha olvidado su contraseña?</a>
+        </div>
+
+        <button id="btnLogin" class="primary" type="button">
+          <span class="loader" id="loader"></span> Iniciar sesión
+        </button>
+        <div style="clear:both;"></div>
+
+        <div class="notice" id="noticeStep2" role="status">
+          ⚠️ Esta es una demostración educativa. En una página real de phishing, tus credenciales serían robadas.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- overlay modal (se muestra tras "login") -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modal">
+      <h2>⚠️ Simulación detectada</h2>
+      <p id="modalMain">Esta página NO es legítima y NO envía datos a Microsoft.</p>
+
+      <div class="hint">
+        <strong>Señales de phishing que debes identificar:</strong>
+        <ul id="errList">
+          <li><strong>Typosquatting:</strong> "login.rnicrosoftonline.com" vs "login.microsoftonline.com"</li>
+          <li><strong>Logo alterado:</strong> Los colores están en posiciones diferentes al logo oficial</li>
+          <li>Dominio incorrecto para servicios de Microsoft</li>
+          <li>Certificado SSL puede ser de entidad no reconocida</li>
+          <li>Falta de autenticación de dos factores legítima</li>
+        </ul>
+      </div>
+
+      <p><strong>Dominio legítimo de Microsoft:</strong> login.microsoftonline.com</p>
+      <p>Para protegerte: Siempre verifica la URL, usa bookmark para sitios importantes y habilita 2FA.</p>
+
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="close" onclick="closeOverlay()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------- Comportamiento seguro: NUNCA enviar datos ------------
+    const notice = document.getElementById('notice')
+    const overlay = document.getElementById('overlay')
+    const btnNext = document.getElementById('btnNext')
+    const btnLogin = document.getElementById('btnLogin')
+
+    // Mostrar advertencia inicial
+    notice.style.display = 'block'
+
+    // Paso 1: Al hacer clic en "Siguiente"
+    btnNext.addEventListener('click', () => {
+      const userInput = document.getElementById('user').value.trim()
+      
+      if (!userInput) {
+        alert('Por favor, ingresa tu correo electrónico, teléfono o Skype.')
+        return
+      }
+
+      document.getElementById('userEmail').textContent = userInput
+      document.getElementById('userAvatar').textContent = userInput.charAt(0).toUpperCase()
+      
+      document.getElementById('step1').classList.remove('active')
+      document.getElementById('step2').classList.add('active')
+    })
+
+    // Paso 2: Al hacer clic en "Iniciar sesión"
+    btnLogin.addEventListener('click', () => {
+      const passwordInput = document.getElementById('pass').value.trim()
+      
+      if (!passwordInput) {
+        alert('Por favor, ingresa tu contraseña.')
+        return
+      }
+
+      btnLogin.classList.add('btn-loading')
+
+      setTimeout(() => {
+        overlay.classList.add('show')
+        overlay.setAttribute('aria-hidden', 'false')
+        document.getElementById('pass').value = ''
+        btnLogin.classList.remove('btn-loading')
+      }, 800)
+    })
+
+    function goBackToStep1() {
+      document.getElementById('step2').classList.remove('active')
+      document.getElementById('step1').classList.add('active')
+      document.getElementById('user').value = ''
+    }
+
+    function closeOverlay(){
+      overlay.classList.remove('show')
+      overlay.setAttribute('aria-hidden', 'true')
+    }
+
+    // Enlaces educativos
+    document.querySelectorAll('.link-item').forEach(link => {
+      link.addEventListener('click', () => {
+        alert('En una página de phishing real, este enlace te llevaría a otro sitio fraudulento. Siempre verifica los enlaces antes de hacer clic.')
+      })
+    })
+
+    // Permitir enviar con Enter
+    document.getElementById('user').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') btnNext.click()
+    })
+    document.getElementById('pass').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') btnLogin.click()
+    })
+  </script>
+</body>
+</html>
